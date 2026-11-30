@@ -10,9 +10,9 @@ A Rubik's Cube solver for [make.fun's "Build the best Rubik's Cube solver, 29 No
 
 The house baseline (make.fun's own two-phase 1.0.0, in the kit) answers each cube with the **first** two-phase solution of at most 22 moves. This entry uses the same two-phase engine but a different search strategy, written for this entry in `main.ts`:
 
-- **Pass 1** — 2,000,000 search nodes per cube. Always finds a first solution (the dearest first solution on the practice set cost 1,196,750 nodes), so every cube is answered.
-- **Pass 2** — cubes still at 21 moves or more, or unanswered, get a second search of 50,000,000 nodes for a shorter solution. The search is monotone — more nodes can only shorten the best solution found — so the second pass never loses the first pass's answer.
-- **Pass 3** — a safety net that only runs when a cube is still unanswered: first solution of at most 30 moves.
+- **Forward + inverse** — the two-phase search is asymmetric: the inverse cube is often much easier to search than the original. If `N` solves the inverse cube, then `N⁻¹` (reverse the order, invert each move) solves the original cube with the **same length**. So each cube is solved both forward and from its inverse (35,000,000 search nodes per direction), and the shorter verified solution is kept. Every inverted solution is replayed on the original cube and checked with `isSolved()` before being accepted.
+- **Second pass** — a cube still at 21 moves or more gets one larger search of 50,000,000 nodes, both directions. The search is monotone — more nodes can only shorten the best solution found — so the second pass never loses the first pass's answer.
+- **Safety net** — a first solution of at most 30 moves, only when a cube is still unanswered.
 
 The budget is counted in **nodes, never the clock**, so two runs on the same set write the same bytes. No randomness, no clock reads, no network, no files read outside `/input` and the repository.
 
@@ -21,9 +21,9 @@ The budget is counted in **nodes, never the clock**, so two runs on the same set
 | | score (of 1,000,000) | solution lengths |
 |---|---|---|
 | House baseline (first ≤ 22) | 564,967 | 21–22 moves |
-| This entry | **670,078** | 16–20 moves |
+| This entry | **696,556** | 16–20 moves |
 
-Runtime on the practice set: ~15 s total (table build ~1.4 s, search ~13.6 s) — a quarter of the 60 s wall the grader allows for the whole set of 10.
+Runtime on the practice set: ~46 s total (table build ~1.4 s, search ~44 s) — inside the 60 s wall the grader allows for the whole set of 10.
 
 ## Run it locally
 
